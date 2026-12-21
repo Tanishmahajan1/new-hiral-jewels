@@ -1,4 +1,4 @@
-CREATE TABLE "admin_users" (
+CREATE TABLE IF NOT EXISTS "admin_users" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" varchar(180) NOT NULL,
 	"password_hash" text NOT NULL,

@@ -5,7 +5,7 @@
 - **Netlify Next.js/OpenNext runtime:** public React pages, private admin pages and serverless API route handlers.
 - **External PostgreSQL:** Neon, Supabase pooler, Railway or another managed Postgres provider.
 - **Netlify Blobs:** persistent product-image uploads. Production, deploy previews and branch deploys use separate stores.
-- **Automatic deploy preparation:** `drizzle-kit migrate` creates/updates tables, then the idempotent seed checks starter data without overwriting existing products.
+- **Automatic deploy preparation:** `drizzle-kit migrate` creates/updates tables, then the idempotent seed checks starter data without overwriting existing products. Local setup uses the same migrations so both environments keep a Drizzle migration history.
 
 > **Do not use Netlify Drop for this project.** Drop publishes static files only, so `/api/admin/login`, database sessions and product management cannot work. Use Git continuous deployment or Netlify CLI with the build command in `netlify.toml`.
 
@@ -42,7 +42,7 @@ Open **Site configuration → Environment variables** and add each variable with
 | `DATABASE_URL` | Your managed PostgreSQL pooled connection string |
 | `ADMIN_EMAIL` | Your private owner email |
 | `ADMIN_PASSWORD` | A new, long, unique password — not the temporary preview password |
-| `NEXT_PUBLIC_SITE_URL` | `https://your-site-name.netlify.app` |
+| `NEXT_PUBLIC_SITE_URL` | Optional absolute HTTP(S) URL for metadata. If unset, blank, or invalid, metadata uses the Netlify site URL when available. |
 | `NETLIFY_NEXT_SKEW_PROTECTION` | `true` |
 
 Optional connection tuning: `DB_POOL_MAX=5`.
@@ -66,6 +66,7 @@ Optional connection tuning: `DB_POOL_MAX=5`.
 
 ### If login still shows an error
 
+- **Tables already exist but migration history is empty:** The initial migrations can adopt an existing Hiral Jewels schema created by the old `drizzle-kit push` setup without dropping tables or deleting rows. Keep migrations enabled; they record the initial schema in Drizzle's history and apply any later changes.
 - **ADMIN_CONFIG_MISSING / adminConfigured false:** confirm `DATABASE_URL` works and run the seed with `ADMIN_EMAIL` + `ADMIN_PASSWORD`, or restore the existing `admin_users` owner record from your database backup.
 - **SESSION_STORE_UNAVAILABLE:** confirm the deploy log shows `drizzle-kit migrate` succeeding and that Netlify Functions can reach the database. Check the provider's IP/SSL/pooler settings.
 - **HTTP 404 on `/api/admin/login`:** the site was published as static files or the Next.js/OpenNext function was not created. Redeploy from Git using `netlify.toml`, not Netlify Drop.

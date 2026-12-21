@@ -64,7 +64,7 @@ Project folder me terminal kholekrar ye commands ek-ek karke chalayein:
    - `ADMIN_EMAIL` — aapka private login email
    - `ADMIN_PASSWORD` — kam se kam 12 characters ka naya password
    - `NEXT_PUBLIC_SITE_URL=http://localhost:3000`
-4. `npx drizzle-kit push`
+4. `npx drizzle-kit migrate`
 5. `node scripts/seed-production.mjs`
 6. `npm run dev`
 
