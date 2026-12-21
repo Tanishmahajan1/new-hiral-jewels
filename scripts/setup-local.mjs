@@ -73,8 +73,7 @@ try {
     throw new Error("DATABASE_URL, ADMIN_EMAIL and ADMIN_PASSWORD must be configured in .env.local.");
   }
 
-  // Push is convenient for a local database. Netlify uses reviewed migrations instead.
-  run(npx, ["drizzle-kit", "push"]);
+  run(npx, ["drizzle-kit", "migrate"]);
   run(process.execPath, [path.join(root, "scripts", "seed-production.mjs")]);
 
   console.log("\nSetup completed successfully.");

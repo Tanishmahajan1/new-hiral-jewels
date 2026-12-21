@@ -1,4 +1,4 @@
-CREATE TABLE "admin_sessions" (
+CREATE TABLE IF NOT EXISTS "admin_sessions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"token_hash" varchar(64) NOT NULL,
 	"expires_at" timestamp with time zone NOT NULL,
@@ -6,7 +6,7 @@ CREATE TABLE "admin_sessions" (
 	CONSTRAINT "admin_sessions_token_hash_unique" UNIQUE("token_hash")
 );
 --> statement-breakpoint
-CREATE TABLE "business_settings" (
+CREATE TABLE IF NOT EXISTS "business_settings" (
 	"id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
 	"business_name" varchar(120) DEFAULT 'Hiral Jewels' NOT NULL,
 	"phone" varchar(32) DEFAULT '+91 73890 98246' NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE "business_settings" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "catalog_products" (
+CREATE TABLE IF NOT EXISTS "catalog_products" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"name" varchar(160) NOT NULL,
 	"category" varchar(80) DEFAULT 'Baby Tops' NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE "catalog_products" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "wholesale_enquiries" (
+CREATE TABLE IF NOT EXISTS "wholesale_enquiries" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"enquiry_number" varchar(32) NOT NULL,
 	"customer_name" varchar(120) NOT NULL,
@@ -55,7 +55,7 @@ CREATE TABLE "wholesale_enquiries" (
 	CONSTRAINT "wholesale_enquiries_enquiry_number_unique" UNIQUE("enquiry_number")
 );
 --> statement-breakpoint
-CREATE TABLE "wholesale_enquiry_items" (
+CREATE TABLE IF NOT EXISTS "wholesale_enquiry_items" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"enquiry_id" uuid NOT NULL,
 	"product_id" integer,
@@ -65,4 +65,16 @@ CREATE TABLE "wholesale_enquiry_items" (
 	"unit_price" integer NOT NULL
 );
 --> statement-breakpoint
-ALTER TABLE "wholesale_enquiry_items" ADD CONSTRAINT "wholesale_enquiry_items_enquiry_id_wholesale_enquiries_id_fk" FOREIGN KEY ("enquiry_id") REFERENCES "public"."wholesale_enquiries"("id") ON DELETE cascade ON UPDATE no action;
+DO $migration$
+BEGIN
+	IF NOT EXISTS (
+		SELECT 1 FROM pg_constraint
+		WHERE conrelid = 'public.wholesale_enquiry_items'::regclass
+		AND conname = 'wholesale_enquiry_items_enquiry_id_wholesale_enquiries_id_fk'
+	) THEN
+		ALTER TABLE "public"."wholesale_enquiry_items"
+			ADD CONSTRAINT "wholesale_enquiry_items_enquiry_id_wholesale_enquiries_id_fk"
+			FOREIGN KEY ("enquiry_id") REFERENCES "public"."wholesale_enquiries"("id") ON DELETE CASCADE;
+	END IF;
+END;
+$migration$;
