@@ -1,0 +1,18 @@
+# Secrets — never upload these to GitHub or Netlify Drop
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Dependencies and builds
+node_modules/
+.next/
+out/
+.netlify/
+
+# Local-only uploaded files (Netlify production uses Netlify Blobs)
+data/uploads/
+
+# Logs and OS files
+*.log
+.DS_Store
